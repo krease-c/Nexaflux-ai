@@ -3,99 +3,132 @@
 <head>
 <meta charset="UTF-8">
 <title>NetFlux AI Support</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
-    body {
-        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
-        background-color: #1e1e2f;
-        color: #f0f0f0;
-        margin: 0;
-        padding: 0;
-        display: flex;
-        flex-direction: column;
-        height: 100vh;
-    }
+body {
+    font-family: 'Inter', sans-serif;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    background-color: #0a1f44; /* dark blue background */
+    color: #f0f0f0;
+}
 
-    header {
-        background-color: #2d2d44;
-        padding: 15px 20px;
-        font-size: 1.4em;
-        font-weight: bold;
-        text-align: center;
-    }
+/* Header */
+header {
+    background-color: #10284b;
+    padding: 15px 20px;
+    font-size: 1.5em;
+    font-weight: 600;
+    text-align: center;
+    color: #4fc3f7;
+    position: relative;
+}
 
-    #chat {
-        flex: 1;
-        padding: 15px;
-        overflow-y: auto;
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
-        background-color: #1e1e2f;
-    }
+#debug-badge {
+    position: absolute;
+    right: 20px;
+    top: 15px;
+    background-color: #ff7043;
+    color: #fff;
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-size: 0.85em;
+    display: none;
+}
 
-    .message {
-        max-width: 70%;
-        padding: 10px 15px;
-        border-radius: 15px;
-        line-height: 1.4;
-        word-wrap: break-word;
-    }
+/* Chat Area */
+#chat {
+    flex: 1;
+    padding: 20px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
 
-    .user {
-        background-color: #3a3a5a;
-        align-self: flex-end;
-    }
+.message {
+    max-width: 70%;
+    padding: 12px 16px;
+    border-radius: 18px;
+    line-height: 1.4;
+    word-wrap: break-word;
+    font-size: 0.95em;
+    opacity: 0;
+    transform: scale(0.9);
+    animation: expand 0.3s forwards;
+}
 
-    .ai {
-        background-color: #2d2d44;
-        align-self: flex-start;
+@keyframes expand {
+    to {
+        opacity: 1;
+        transform: scale(1);
     }
+}
 
-    #input-bar {
-        display: flex;
-        padding: 10px;
-        background-color: #2d2d44;
-        border-top: 1px solid #444;
-    }
+.user {
+    background-color: #1976d2; /* blue user bubble */
+    align-self: flex-end;
+    color: #fff;
+}
 
-    #message {
-        flex: 1;
-        padding: 10px 15px;
-        border-radius: 25px;
-        border: none;
-        outline: none;
-        font-size: 1em;
-        background-color: #3a3a5a;
-        color: #f0f0f0;
-    }
+.ai {
+    background-color: #0d3b66; /* dark cyan-blue AI bubble */
+    align-self: flex-start;
+    color: #f0f0f0;
+}
 
-    #send-btn {
-        margin-left: 10px;
-        padding: 10px 20px;
-        border: none;
-        border-radius: 25px;
-        background-color: #ff7f50;
-        color: #fff;
-        font-weight: bold;
-        cursor: pointer;
-        transition: background-color 0.2s;
-    }
+#input-bar {
+    display: flex;
+    padding: 15px;
+    background-color: #10284b;
+    border-top: 1px solid #1a3a6b;
+}
 
-    #send-btn:hover {
-        background-color: #ff6347;
-    }
+#message {
+    flex: 1;
+    padding: 12px 20px;
+    border-radius: 25px;
+    border: none;
+    outline: none;
+    font-size: 1em;
+    background-color: #1a3a6b;
+    color: #f0f0f0;
+}
 
-    #typing {
-        font-style: italic;
-        color: #aaa;
-        font-size: 0.9em;
-        margin-left: 5px;
-    }
+#send-btn {
+    margin-left: 10px;
+    padding: 12px 22px;
+    border: none;
+    border-radius: 25px;
+    background-color: #4fc3f7;
+    color: #0a1f44;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+#send-btn:hover {
+    background-color: #29b6f6;
+}
+
+/* Typing Indicator */
+#typing {
+    font-style: italic;
+    color: #cfd8dc;
+    font-size: 0.9em;
+    margin-left: 5px;
+    padding-left: 10px;
+}
 </style>
 </head>
 <body>
 
-<header>NetFlux AI Support Portal</header>
+<header>
+    NetFlux AI Support
+    <div id="debug-badge">DEBUG MODE ACTIVE</div>
+</header>
 
 <div id="chat"></div>
 
@@ -110,8 +143,8 @@ const chatBox = document.getElementById("chat");
 const messageInput = document.getElementById("message");
 const sendBtn = document.getElementById("send-btn");
 const typingIndicator = document.getElementById("typing");
+const debugBadge = document.getElementById("debug-badge");
 
-// Auto-scroll to bottom
 function scrollToBottom() {
     chatBox.scrollTop = chatBox.scrollHeight;
 }
@@ -131,7 +164,7 @@ async function sendMessage() {
 
     // Show typing indicator
     typingIndicator.textContent = "AI is typing...";
-    
+
     // Send message to server
     const response = await fetch("/chat", {
         method: "POST",
@@ -149,9 +182,14 @@ async function sendMessage() {
     aiMsg.textContent = data.reply;
     chatBox.appendChild(aiMsg);
     scrollToBottom();
+
+    // Show debug badge if debug mode is active
+    if (data.reply.includes("Debug mode activated")) {
+        debugBadge.style.display = "block";
+    }
 }
 
-// Send button click
+// Send button
 sendBtn.addEventListener("click", sendMessage);
 
 // Enter key sends message
